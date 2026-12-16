@@ -1,0 +1,1 @@
+# IntelliDQ Django Configuration Package
