@@ -45,14 +45,7 @@ export default function App() {
       <DatasetProvider>
         <BrowserRouter>
           <Routes>
-            <Route
-              path="/login"
-              element={
-                <PublicOnlyRoute>
-                  <LoginPage />
-                </PublicOnlyRoute>
-              }
-            />
+            <Route path="/login" element={<LoginPage />} />
             <Route
               path="/register"
               element={

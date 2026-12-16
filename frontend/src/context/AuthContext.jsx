@@ -8,7 +8,11 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const loadProfile = useCallback(async () => {
-    const token = localStorage.getItem("intellidq_access");
+    // Clear any legacy persistent tokens so new tabs/sessions start at the Login page
+    localStorage.removeItem("intellidq_access");
+    localStorage.removeItem("intellidq_refresh");
+
+    const token = sessionStorage.getItem("intellidq_access");
     if (!token) {
       setUser(null);
       setLoading(false);
@@ -18,8 +22,8 @@ export function AuthProvider({ children }) {
       const res = await authApi.getProfile();
       setUser(res.data);
     } catch {
-      localStorage.removeItem("intellidq_access");
-      localStorage.removeItem("intellidq_refresh");
+      sessionStorage.removeItem("intellidq_access");
+      sessionStorage.removeItem("intellidq_refresh");
       setUser(null);
     } finally {
       setLoading(false);
@@ -32,29 +36,29 @@ export function AuthProvider({ children }) {
 
   const login = async (credentials) => {
     const res = await authApi.login(credentials);
-    localStorage.setItem("intellidq_access", res.data.access);
-    localStorage.setItem("intellidq_refresh", res.data.refresh);
+    sessionStorage.setItem("intellidq_access", res.data.access);
+    sessionStorage.setItem("intellidq_refresh", res.data.refresh);
     setUser(res.data.user);
     return res.data.user;
   };
 
   const register = async (payload) => {
     const res = await authApi.register(payload);
-    localStorage.setItem("intellidq_access", res.data.access);
-    localStorage.setItem("intellidq_refresh", res.data.refresh);
+    sessionStorage.setItem("intellidq_access", res.data.access);
+    sessionStorage.setItem("intellidq_refresh", res.data.refresh);
     setUser(res.data.user);
     return res.data.user;
   };
 
   const logout = async () => {
-    const refresh = localStorage.getItem("intellidq_refresh");
+    const refresh = sessionStorage.getItem("intellidq_refresh");
     try {
       await authApi.logout(refresh);
     } catch {
       // ignore network/blacklist errors during logout
     } finally {
-      localStorage.removeItem("intellidq_access");
-      localStorage.removeItem("intellidq_refresh");
+      sessionStorage.removeItem("intellidq_access");
+      sessionStorage.removeItem("intellidq_refresh");
       setUser(null);
     }
   };

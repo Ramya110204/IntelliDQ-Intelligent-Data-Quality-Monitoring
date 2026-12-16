@@ -8,7 +8,7 @@ export const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem("intellidq_access");
+  const token = sessionStorage.getItem("intellidq_access");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -28,9 +28,9 @@ apiClient.interceptors.response.use(
   async (error) => {
     const original = error.config;
     if (error.response?.status === 401 && !original._retry && !original.url?.includes("/auth/login/")) {
-      const refresh = localStorage.getItem("intellidq_refresh");
+      const refresh = sessionStorage.getItem("intellidq_refresh");
       if (!refresh) {
-        localStorage.removeItem("intellidq_access");
+        sessionStorage.removeItem("intellidq_access");
         return Promise.reject(error);
       }
 
@@ -48,17 +48,17 @@ apiClient.interceptors.response.use(
       try {
         const res = await axios.post(`${API_BASE_URL}/auth/token/refresh/`, { refresh });
         const newAccess = res.data.access;
-        localStorage.setItem("intellidq_access", newAccess);
+        sessionStorage.setItem("intellidq_access", newAccess);
         if (res.data.refresh) {
-          localStorage.setItem("intellidq_refresh", res.data.refresh);
+          sessionStorage.setItem("intellidq_refresh", res.data.refresh);
         }
         flushQueue(null, newAccess);
         original.headers.Authorization = `Bearer ${newAccess}`;
         return apiClient(original);
       } catch (refreshErr) {
         flushQueue(refreshErr, null);
-        localStorage.removeItem("intellidq_access");
-        localStorage.removeItem("intellidq_refresh");
+        sessionStorage.removeItem("intellidq_access");
+        sessionStorage.removeItem("intellidq_refresh");
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;
